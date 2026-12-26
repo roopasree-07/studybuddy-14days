@@ -21,5 +21,5 @@ while True:
     reply = llm.invoke(history)
 
     history.append(reply)
-
+    history = [history[0]] + history[-4:]
     print("StudyBuddy:", reply.content)
