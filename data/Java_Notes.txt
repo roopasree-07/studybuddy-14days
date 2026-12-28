@@ -1,0 +1,15 @@
+Java is a high-level, object-oriented programming language.
+
+Java is platform-independent because Java code is compiled into bytecode,
+which can run on any system that has a Java Virtual Machine (JVM).
+
+Important Java concepts:
+
+1. JVM: Java Virtual Machine executes Java bytecode.
+2. JDK: Java Development Kit provides tools to develop Java programs.
+3. JRE: Java Runtime Environment provides the environment to run Java programs.
+4. OOP: Object-Oriented Programming organizes programs using classes and objects.
+5. Inheritance: Allows one class to acquire properties and methods of another class.
+6. Encapsulation: Combines data and methods inside a class and controls access.
+7. Polymorphism: Allows one interface or method name to have different behaviours.
+8. Abstraction: Hides implementation details and shows essential features.
