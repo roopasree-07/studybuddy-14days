@@ -1,4 +1,3 @@
-
 from studybuddy.schemas import FlashcardSet, QuizSet
 
 from langchain_core.prompts import ChatPromptTemplate
@@ -135,6 +134,29 @@ def run_quiz(topic):
                 "Correct answer:",
                 question.options[question.correct_index]
             )
+            
+# Day 8 - Document Summarisation
+
+def summarise_chain():
+    prompt = ChatPromptTemplate.from_template(
+        """
+        Summarise the following study notes for a college student.
+
+        Give:
+        1. A short introduction.
+        2. Important concepts.
+        3. Key points for revision.
+        4. Simple explanations.
+
+        Keep the summary clear and beginner-friendly.
+
+        Notes:
+        {text}
+        """
+    )
+
+    return prompt | get_llm() | StrOutputParser()
+
 
     print("\n===== FINAL RESULT =====")
     print(f"Your score: {score}/{total}")
