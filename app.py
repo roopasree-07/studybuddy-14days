@@ -2,7 +2,12 @@
 import streamlit as st
 
 from studybuddy.llm import get_llm
-from studybuddy.chains import study_chain, make_flashcards
+from studybuddy.chains import (
+    study_chain,
+    make_flashcards,
+    summarise_chain
+)
+from studybuddy.loaders import load_all
 
 
 # Page configuration
@@ -10,6 +15,7 @@ st.set_page_config(
     page_title="StudyBuddy",
     page_icon="📚"
 )
+
 
 # Title
 st.title("StudyBuddy 📚")
@@ -25,6 +31,9 @@ if "explanation" not in st.session_state:
 
 if "flashcards" not in st.session_state:
     st.session_state.flashcards = None
+
+if "summary" not in st.session_state:
+    st.session_state.summary = None
 
 
 # Sidebar
@@ -45,6 +54,7 @@ if st.sidebar.button("Explain"):
 
             st.session_state.explanation = result
             st.session_state.flashcards = None
+            st.session_state.summary = None
 
         except Exception as e:
             st.error(f"Error: {e}")
@@ -61,11 +71,47 @@ if st.sidebar.button("Flashcards"):
 
             st.session_state.flashcards = result
             st.session_state.explanation = None
+            st.session_state.summary = None
 
         except Exception as e:
             st.error(f"Error: {e}")
     else:
         st.sidebar.warning("Please enter a topic.")
+
+
+# Day 8 - Summarise My Notes
+st.sidebar.divider()
+st.sidebar.subheader("Document Summarisation")
+
+if st.sidebar.button("Summarise my notes"):
+    try:
+        with st.spinner("Loading and summarising your notes..."):
+
+            # Load PDF and TXT documents
+            documents = load_all("data")
+
+            # Combine document text
+            all_text = "\n\n".join(
+                doc.page_content
+                for doc in documents
+                if doc.page_content.strip()
+            )
+
+            if all_text:
+                # Generate summary
+                result = summarise_chain().invoke({
+                    "text": all_text[:12000]
+                })
+
+                st.session_state.summary = result
+                st.session_state.explanation = None
+                st.session_state.flashcards = None
+
+            else:
+                st.warning("No PDF or TXT documents found in data folder.")
+
+    except Exception as e:
+        st.error(f"Error: {e}")
 
 
 # Display explanation
@@ -85,6 +131,12 @@ if st.session_state.flashcards:
     for i, card in enumerate(cards.cards, start=1):
         with st.expander(f"Flashcard {i}: {card.question}"):
             st.write("Answer:", card.answer)
+
+
+# Display summary
+if st.session_state.summary:
+    st.subheader("📝 Notes Summary")
+    st.write(st.session_state.summary)
 
 
 # Chat history
