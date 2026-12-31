@@ -7,26 +7,25 @@ from studybuddy.llm import get_llm
 from studybuddy.kb import get_retriever
 
 
-# Get the document retriever
+# Get retriever
 retriever = get_retriever()
 
 
-# Prompt for answering from documents
+# RAG prompt
 rag_prompt = ChatPromptTemplate.from_messages([
     (
         "system",
         """
         You are StudyBuddy, a helpful study assistant.
 
-        Answer the question using ONLY the provided context.
+        Answer ONLY using the provided context.
 
         Rules:
         1. Do not use outside knowledge.
-        2. If the answer is not available in the context,
-           say "I don't know from these notes."
-        3. Give a simple and clear explanation.
-        4. Mention the source file and page number
-           when available.
+        2. If the answer is not available, say:
+           "I don't know from these notes."
+        3. Explain in simple language.
+        4. Mention the source file and page number.
 
         Context:
         {context}
@@ -36,7 +35,7 @@ rag_prompt = ChatPromptTemplate.from_messages([
 ])
 
 
-# Convert retrieved documents into readable text
+# Format retrieved documents
 def format_docs(docs):
     return "\n\n".join(
         f"[Source: {d.metadata.get('source', 'Unknown')} "
@@ -46,7 +45,27 @@ def format_docs(docs):
     )
 
 
-# Build the RAG chain
+# Retrieve sources separately
+def get_sources(question):
+
+    docs = retriever.invoke(question)
+
+    sources = []
+
+    for doc in docs:
+
+        source = {
+            "file": doc.metadata.get("source", "Unknown"),
+            "page": doc.metadata.get("page", "Unknown")
+        }
+
+        if source not in sources:
+            sources.append(source)
+
+    return sources
+
+
+# Build RAG chain
 rag_chain = (
     {
         "context": retriever | format_docs,
@@ -58,11 +77,17 @@ rag_chain = (
 )
 
 
-# Test the RAG chatbot
+# Test RAG
 if __name__ == "__main__":
+
     question = input("Ask StudyBuddy: ")
 
     answer = rag_chain.invoke(question)
 
     print("\nStudyBuddy Answer:")
     print(answer)
+
+    print("\nSources:")
+
+    for source in get_sources(question):
+        print(source)
